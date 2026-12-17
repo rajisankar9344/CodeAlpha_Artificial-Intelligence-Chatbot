@@ -1,0 +1,212 @@
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+public class AIChatbot extends JFrame {
+
+    private JTextArea chatArea;
+    private JTextField inputField;
+    private JButton sendButton;
+
+    // Frequently asked questions and answers
+    private Map<String, String> responses = new LinkedHashMap<>();
+
+    AIChatbot() {
+
+        setTitle("AI Chatbot");
+        setSize(550, 600);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // Initialize chatbot knowledge
+        initializeResponses();
+
+        // Main panel
+        JPanel mainPanel = new JPanel(new BorderLayout(10, 10));
+        mainPanel.setBackground(new Color(230, 240, 250));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        // Heading
+        JLabel heading = new JLabel("AI CHATBOT", JLabel.CENTER);
+        heading.setFont(new Font("Arial", Font.BOLD, 25));
+        heading.setForeground(new Color(30, 60, 120));
+
+        // Chat display area
+        chatArea = new JTextArea();
+        chatArea.setEditable(false);
+        chatArea.setLineWrap(true);
+        chatArea.setWrapStyleWord(true);
+        chatArea.setFont(new Font("Arial", Font.PLAIN, 15));
+        chatArea.setMargin(new Insets(10, 10, 10, 10));
+
+        JScrollPane scrollPane = new JScrollPane(chatArea);
+
+        // Input area
+        inputField = new JTextField();
+        inputField.setFont(new Font("Arial", Font.PLAIN, 15));
+
+        sendButton = new JButton("Send");
+        sendButton.setBackground(new Color(40, 90, 180));
+        sendButton.setForeground(Color.WHITE);
+        sendButton.setFocusPainted(false);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(10, 10));
+        bottomPanel.add(inputField, BorderLayout.CENTER);
+        bottomPanel.add(sendButton, BorderLayout.EAST);
+
+        mainPanel.add(heading, BorderLayout.NORTH);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        mainPanel.add(bottomPanel, BorderLayout.SOUTH);
+
+        add(mainPanel);
+
+        chatArea.append("Bot: Hello! Welcome to AI Chatbot.\n");
+        chatArea.append("Bot: Ask me anything from my FAQ knowledge.\n\n");
+
+        // Send button action
+        sendButton.addActionListener(e -> sendMessage());
+
+        // Enter key action
+        inputField.addActionListener(e -> sendMessage());
+
+        setVisible(true);
+    }
+
+    // Store frequently asked questions
+    private void initializeResponses() {
+
+        responses.put("hello", "Hello! How can I help you?");
+        responses.put("hi", "Hi! Nice to meet you.");
+        responses.put("hey", "Hey! How are you?");
+
+        responses.put("your name", "I am Java AI Chatbot.");
+
+        responses.put("how are you",
+                "I am doing great! Thanks for asking.");
+
+        responses.put("what is ai",
+                "Artificial Intelligence enables machines to perform tasks that normally require human intelligence.");
+
+        responses.put("what is java",
+                "Java is an object-oriented programming language used to develop applications.");
+
+        responses.put("what is nlp",
+                "NLP stands for Natural Language Processing. It helps computers understand human language.");
+
+        responses.put("what is machine learning",
+                "Machine Learning is a branch of AI that allows computers to learn patterns from data.");
+
+        responses.put("what is chatbot",
+                "A chatbot is a computer program that communicates with users through text or voice.");
+
+        responses.put("what is your purpose",
+                "My purpose is to answer questions and help users through interactive communication.");
+
+        responses.put("thank you",
+                "You're welcome! Happy to help.");
+
+        responses.put("bye",
+                "Goodbye! Have a wonderful day.");
+
+        responses.put("help",
+                "You can ask me about Java, AI, NLP, Machine Learning and chatbots.");
+    }
+
+    // NLP: Text preprocessing
+    private String preprocess(String message) {
+
+        return message.toLowerCase()
+                .replaceAll("[^a-z0-9\\s]", " ")
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
+
+    // NLP: Tokenization
+    private Set<String> tokenize(String message) {
+
+        Set<String> words = new HashSet<>();
+
+        String processed = preprocess(message);
+
+        if (!processed.isEmpty()) {
+            words.addAll(Arrays.asList(processed.split(" ")));
+        }
+
+        return words;
+    }
+
+    // Find the best matching response
+    private String generateResponse(String message) {
+
+        String processed = preprocess(message);
+        Set<String> userWords = tokenize(message);
+
+        if (processed.isEmpty()) {
+            return "Please enter a message.";
+        }
+
+        // Exact matching
+        if (responses.containsKey(processed)) {
+            return responses.get(processed);
+        }
+
+        // Keyword-based matching
+        String bestResponse = null;
+        int highestScore = 0;
+
+        for (Map.Entry<String, String> entry : responses.entrySet()) {
+
+            Set<String> keywords = tokenize(entry.getKey());
+
+            int score = 0;
+
+            for (String word : keywords) {
+                if (userWords.contains(word)) {
+                    score++;
+                }
+            }
+
+            if (score > highestScore) {
+                highestScore = score;
+                bestResponse = entry.getValue();
+            }
+        }
+
+        if (highestScore > 0) {
+            return bestResponse;
+        }
+
+        return "Sorry, I don't understand that question. " +
+               "Please ask me about Java, AI, NLP or Machine Learning.";
+    }
+
+    // Send and display messages
+    private void sendMessage() {
+
+        String message = inputField.getText().trim();
+
+        if (message.isEmpty()) {
+            return;
+        }
+
+        chatArea.append("You: " + message + "\n");
+
+        String response = generateResponse(message);
+
+        chatArea.append("Bot: " + response + "\n\n");
+
+        inputField.setText("");
+
+        // Automatically scroll to latest message
+        chatArea.setCaretPosition(chatArea.getDocument().getLength());
+    }
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(() -> {
+            new AIChatbot();
+        });
+    }
+}
